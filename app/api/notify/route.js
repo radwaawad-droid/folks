@@ -83,8 +83,8 @@ export async function POST(req) {
         .from('push_subscriptions').select('user_id').neq('user_id', rq.requester_id)
       const ids = [...new Set((subs || []).map((s) => s.user_id))]
       await Promise.all(ids.map((uid) => pushToUser(uid, {
-        title: 'folks',
-        body: `A neighbour is looking for “${rq.title || 'something'}”`,
+        title: `A neighbour is looking for “${rq.title || 'something'}”`,
+        body: '',
         url: `/requests/${rq.id}`, tag: `newreq-${rq.id}`,
       }, admin)))
       return NextResponse.json({ ok: true, pushed: ids.length })
@@ -104,8 +104,8 @@ export async function POST(req) {
       const requesterId = rr.request.requester_id
       const convUrl = `/messages/req_${rr.id}`
       await pushToUser(requesterId, {
-        title: 'folks',
-        body: `A neighbour is offering “${rr.request.title || 'your request'}”`,
+        title: `A neighbour is offering “${rr.request.title || 'your request'}”`,
+        body: '',
         url: convUrl, tag: `offer-${rr.id}`,
       }, admin)
 
@@ -141,8 +141,8 @@ export async function POST(req) {
       if (user.id === rq.requester_id) return NextResponse.json({ ok: true, skipped: 'self' })
 
       await pushToUser(rq.requester_id, {
-        title: 'folks',
-        body: `A neighbour replied about “${rq.title || 'your request'}”`,
+        title: `A neighbour replied about “${rq.title || 'your request'}”`,
+        body: '',
         url: `/requests/${rq.id}`, tag: `reply-${rq.id}`,
       }, admin)
 
@@ -177,8 +177,8 @@ export async function POST(req) {
       if (user.id !== rr.request.requester_id) return NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 })
 
       await pushToUser(rr.responder_id, {
-        title: 'folks',
-        body: `Your offer for “${rr.request.title || 'a Wanted post'}” was accepted 🎉`,
+        title: `Your offer for “${rr.request.title || 'a Wanted post'}” was accepted 🎉`,
+        body: '',
         url: `/requests/${rr.request.id}`, tag: `accepted-${rr.id}`,
       }, admin)
 
@@ -230,8 +230,8 @@ export async function POST(req) {
 
       const convUrl = `/messages/req_${replyId}`
       await pushToUser(recipientId, {
-        title: 'folks',
-        body: `New message about “${rr.request.title || 'a Wanted post'}”`,
+        title: `New message about “${rr.request.title || 'a Wanted post'}”`,
+        body: '',
         url: convUrl, tag: `wmsg-${replyId}`,
       }, admin)
 
@@ -314,7 +314,7 @@ export async function POST(req) {
     }
 
     await pushToUser(recipientId, {
-      title: 'folks', body: subject, url: path, tag: `${type}-${b.id}`,
+      title: subject, body: '', url: path, tag: `${type}-${b.id}`,
     }, admin)
 
     // Recipient's email + name.
