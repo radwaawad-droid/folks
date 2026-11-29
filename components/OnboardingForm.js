@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-const SUB_AREAS = ['Saheel','Palmera','Alvorada','Mirador','Alma','Savannah','Hattan','Al Reem','AR2','AR3','Other / not sure']
+const SUB_AREAS = ['Saheel','Palmera','Alvorada','Mirador','Alma','Savannah','Hattan','Al Reem','Other / not sure']
 
 export default function OnboardingForm({ defaultName = '' }) {
   const [fullName, setFullName] = useState(defaultName)

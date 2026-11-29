@@ -6,7 +6,7 @@ import { avatarColor } from '@/lib/avatar'
 import ImageCropper from '@/components/ImageCropper'
 import { uploadPhoto } from '@/lib/upload'
 
-const SUB_AREAS = ['Saheel','Palmera','Alvorada','Mirador','Alma','Savannah','Hattan','Al Reem','AR2','AR3','Other / not sure']
+const SUB_AREAS = ['Saheel','Palmera','Alvorada','Mirador','Alma','Savannah','Hattan','Al Reem','Other / not sure']
 
 export default function EditProfileForm({ profile }) {
   const supabase = createClient()
