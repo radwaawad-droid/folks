@@ -29,6 +29,14 @@ export default function AuthForm() {
     }
   }, [notice])
 
+  // When an error appears, jump to the top of the page where it's shown so the
+  // member sees it (the error banner sits above the form).
+  useEffect(() => {
+    if (error && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [error])
+
   function switchMode(m) { setMode(m); setError(''); setNotice('') }
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
 
@@ -122,7 +130,12 @@ export default function AuthForm() {
       window.location.href = '/browse'
     } else {
       const { data: signData, error: inErr } = await supabase.auth.signInWithPassword({ email: addr, password })
-      if (inErr) { setLoading(false); setError('Wrong email or password. New here? Switch to Sign up.'); return }
+      if (inErr) {
+        setLoading(false)
+        setEmail(''); setPassword(''); setEmailErr('')
+        setError('Wrong email or password. New here? Switch to Sign up.')
+        return
+      }
       const uid = signData?.user?.id
       if (uid) {
         const { data: prof } = await supabase.from('profiles').select('banned, sub_area, full_name').eq('id', uid).maybeSingle()
