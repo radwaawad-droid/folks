@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
 
-const SUB_AREAS = ['Saheel','Palmera','Alvorada','Mirador','Alma','Savannah','Hattan','Al Reem','Other / not sure']
+const SUB_AREAS = ['Al Mahra','Al Reem','Alma','Alvorada','Aseel','Golf Homes / Golf Villas','Hattan','La Avenida','Mirador','Mirador La Colección','Palmera','Polo Homes','Saheel','Savannah','Terra Nova','Other / not sure']
 
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
 
