@@ -68,6 +68,7 @@ export default function AuthForm() {
     setError(''); setNotice('')
     const addr = email.trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) {
+      setEmail(''); setPassword(''); setEmailErr('')
       setError('Enter your email above first, then tap “Forgot password”.'); return
     }
     setLoading(true)
