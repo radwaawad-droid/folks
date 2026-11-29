@@ -16,6 +16,11 @@ export default function RequestForm({ item, isSample }) {
   const [end, setEnd] = useState('')
   const [message, setMessage] = useState('')
 
+  // Today in local time (YYYY-MM-DD) — used to grey out past dates in the pickers.
+  const pad = (n) => String(n).padStart(2, '0')
+  const now = new Date()
+  const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+
   async function submit(e) {
     e.preventDefault()
     setError('')
@@ -76,11 +81,11 @@ export default function RequestForm({ item, isSample }) {
       <div className="daterow">
         <label className="datebox">
           <small>Pickup</small>
-          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} required />
+          <input type="date" min={todayStr} value={start} onChange={(e) => setStart(e.target.value)} required />
         </label>
         <label className="datebox">
           <small>Return</small>
-          <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} required />
+          <input type="date" min={start || todayStr} value={end} onChange={(e) => setEnd(e.target.value)} required />
         </label>
       </div>
       <label className="label" style={{ marginTop: 12 }}>Message to the owner</label>
