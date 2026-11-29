@@ -47,7 +47,11 @@ export default function AuthForm() {
     setError(''); setNotice('')
     const { error: oErr } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${origin}/auth/callback` },
+      options: {
+        redirectTo: `${origin}/auth/callback`,
+        // Always show Google's account picker instead of silently reusing a saved session.
+        queryParams: { prompt: 'select_account' },
+      },
     })
     if (oErr) setError(oErr.message)
   }
