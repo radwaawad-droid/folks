@@ -72,6 +72,20 @@ export default function AuthForm() {
       setError('Enter your email above first, then tap “Forgot password”.'); return
     }
     setLoading(true)
+    // Check the email belongs to a folks account before sending a reset link.
+    try {
+      const res = await fetch('/api/check-email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: addr }),
+      })
+      const j = await res.json().catch(() => ({}))
+      if (res.ok && j.exists === false) {
+        setLoading(false)
+        setEmail(''); setPassword(''); setEmailErr('')
+        setError('No account found with that email. Check the address, or switch to Sign up to join folks.')
+        return
+      }
+    } catch (_) { /* if the check can't run, fall through and still attempt the reset */ }
     const { error: rErr } = await supabase.auth.resetPasswordForEmail(addr, { redirectTo: `${origin}/auth/callback?next=/reset` })
     setLoading(false)
     if (rErr) { setEmail(''); setPassword(''); setEmailErr(''); setError(rErr.message); return }
