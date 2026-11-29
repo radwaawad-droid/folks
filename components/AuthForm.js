@@ -102,6 +102,7 @@ export default function AuthForm() {
       })
       if (signErr) {
         setLoading(false)
+        setEmail(''); setPassword(''); setEmailErr('')
         const m = signErr.message.toLowerCase()
         setError(m.includes('already') || m.includes('registered')
           ? 'An account with that email already exists. Try signing in instead.'
@@ -113,6 +114,7 @@ export default function AuthForm() {
       const identities = data?.user?.identities
       if (Array.isArray(identities) && identities.length === 0) {
         setLoading(false)
+        setEmail(''); setPassword(''); setEmailErr('')
         setError('An account with that email already exists. Try signing in instead.')
         return
       }
