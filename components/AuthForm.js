@@ -73,7 +73,7 @@ export default function AuthForm() {
     setLoading(true)
     const { error: rErr } = await supabase.auth.resetPasswordForEmail(addr, { redirectTo: `${origin}/auth/callback?next=/reset` })
     setLoading(false)
-    if (rErr) { setError(rErr.message); return }
+    if (rErr) { setEmail(''); setPassword(''); setEmailErr(''); setError(rErr.message); return }
     setNotice('Check your email for a link to reset your password.')
   }
 
