@@ -51,9 +51,13 @@ export default function AdminPanel({ items, profiles, categories = [], counts, s
   const shownItems = ql
     ? items.filter((i) => `${i.title} ${i.owner?.full_name || ''}`.toLowerCase().includes(ql))
     : items
-  const shownProfiles = ql
+  const isPending = (p) => !p.full_name || !p.full_name.trim()
+  const filteredProfiles = ql
     ? profiles.filter((p) => `${p.full_name || ''} ${p.notify_email || ''} ${p.sub_area || ''}`.toLowerCase().includes(ql))
     : profiles
+  // Incomplete sign-ups (no name yet) sink to the bottom; sort is stable so the
+  // server's "newest first" order is kept within each group.
+  const shownProfiles = [...filteredProfiles].sort((a, b) => (isPending(a) ? 1 : 0) - (isPending(b) ? 1 : 0))
 
   const tiles = stats ? [
     { label: 'Members', value: stats.members, sub: stats.membersNew ? `+${stats.membersNew} this week` : null },
@@ -142,13 +146,15 @@ export default function AdminPanel({ items, profiles, categories = [], counts, s
           {shownProfiles.length === 0 && <div className="empty">No members.</div>}
           {shownProfiles.map((p) => {
             const isSelf = p.id === meId
+            const pending = isPending(p)
             const banPayload = { action: p.banned ? 'unban_user' : 'ban_user', userId: p.id }
             return (
-              <div className="row admin-row" key={p.id}>
+              <div className="row admin-row" key={p.id} style={pending ? { opacity: 0.6 } : undefined}>
                 <div className="admin-av">{(p.full_name || '?').charAt(0).toUpperCase()}</div>
                 <div className="row-main">
                   <b>
-                    {p.full_name || 'No name'}
+                    {p.full_name || 'Pending sign-up'}
+                    {pending && <span className="admin-pill">Pending</span>}
                     {p.is_admin && <span className="admin-pill">Admin</span>}
                     {p.banned && <span className="admin-pill banned">Banned</span>}
                   </b>
@@ -165,8 +171,8 @@ export default function AdminPanel({ items, profiles, categories = [], counts, s
                   <button className={`btn sm ${p.banned ? 'ghost' : 'danger'}`}
                     disabled={busy === JSON.stringify(banPayload)}
                     onClick={() => call(banPayload, p.banned
-                      ? `Unban ${p.full_name}? They’ll be able to sign in again.`
-                      : `Ban ${p.full_name}? This also deletes all their listings. You can unban later.`)}>
+                      ? `Unban ${p.full_name || 'this member'}? They’ll be able to sign in again.`
+                      : `Ban ${p.full_name || 'this pending sign-up'}? This also deletes all their listings. You can unban later.`)}>
                     {p.banned ? 'Unban' : 'Ban'}
                   </button>
                 )}
