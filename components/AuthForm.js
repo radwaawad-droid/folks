@@ -239,6 +239,17 @@ export default function AuthForm() {
         <button className="btn full" style={{ marginTop: 16 }} disabled={loading}>
           {loading ? 'Please wait…' : (mode === 'signup' ? 'Create my account' : 'Sign in')}
         </button>
+
+        {mode === 'signup' && (
+          <p style={{ marginTop: 12, fontSize: 12, lineHeight: 1.5, color: 'var(--muted)', textAlign: 'center' }}>
+            By creating an account you agree to folks’{' '}
+            <a href="/guidelines" target="_blank" rel="noopener noreferrer"
+              style={{ color: 'var(--green)', textDecoration: 'underline' }}>Community Guidelines</a>
+            {' '}and{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer"
+              style={{ color: 'var(--green)', textDecoration: 'underline' }}>Privacy Policy</a>.
+          </p>
+        )}
       </form>
 
       <style jsx>{`
