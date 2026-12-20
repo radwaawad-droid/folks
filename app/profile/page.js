@@ -5,8 +5,10 @@ import SignOutButton from '@/components/SignOutButton'
 import IncomingRequests from '@/components/IncomingRequests'
 import BookingActions from '@/components/BookingActions'
 import DeleteAccount from '@/components/DeleteAccount'
+import MyRequests from '@/components/MyRequests'
 import { createClient } from '@/utils/supabase/server'
 import { avatarColor } from '@/lib/avatar'
+import { fetchCategories } from '@/lib/categories'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,6 +54,15 @@ export default async function ProfilePage() {
   const { data: myReviews = [] } = await supabase
     .from('reviews').select('booking_id').eq('reviewer_id', user.id)
   const reviewedSet = new Set((myReviews || []).map((r) => r.booking_id))
+
+  // My own "Wanted" posts, with reply counts, so I can manage/delete them here.
+  const { data: myRequests = [] } = await supabase
+    .from('item_requests')
+    .select('*, replies:request_replies(id)')
+    .eq('requester_id', user.id)
+    .order('created_at', { ascending: false })
+  const cats = await fetchCategories(supabase)
+  const CAT_EMOJI = Object.fromEntries((cats || []).map((c) => [c.key, c.emoji]))
 
   const initial = (profile.full_name || 'Y').charAt(0).toUpperCase()
 
@@ -118,6 +129,13 @@ export default async function ProfilePage() {
               ))}
             </div>
           )}
+
+        {/* My wanted posts */}
+        <div className="sec-head">
+          <h2 className="sec-title" style={{ margin: 0 }}>Your wanted posts{myRequests.length ? ` · ${myRequests.length}` : ''}</h2>
+          <a className="btn sm" href="/requests/new">＋ Post a request</a>
+        </div>
+        <MyRequests requests={myRequests} emoji={CAT_EMOJI} />
 
         {/* Lending activity (owner side, past request stage) */}
         {lending.length > 0 && (
