@@ -5,7 +5,7 @@ import { createClient } from '@/utils/supabase/client'
 import { avatarColor } from '@/lib/avatar'
 import ImageCropper from '@/components/ImageCropper'
 import { uploadPhoto } from '@/lib/upload'
-import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreasFor } from '@/lib/communities'
+import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreaGroups } from '@/lib/communities'
 
 export default function EditProfileForm({ profile, communityName }) {
   const supabase = createClient()
@@ -96,7 +96,12 @@ export default function EditProfileForm({ profile, communityName }) {
         <label className="label">Neighbourhood in {community}</label>
         <select className="input" value={subArea} onChange={(e) => setSubArea(e.target.value)} required>
           <option value="">Select your neighbourhood…</option>
-          {subAreasFor(community).map((a) => <option key={a} value={a}>{a}</option>)}
+          {subAreaGroups(community).map((g, i) => g.group
+            ? <optgroup key={g.group} label={g.group}>
+                {g.options.map((a) => <option key={a} value={a}>{a}</option>)}
+              </optgroup>
+            : g.options.map((a) => <option key={a} value={a}>{a}</option>)
+          )}
         </select>
       </div>
 

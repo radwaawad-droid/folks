@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreasFor } from '@/lib/communities'
+import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreaGroups } from '@/lib/communities'
 
 export default function OnboardingForm({ defaultName = '' }) {
   const [fullName, setFullName] = useState(defaultName)
@@ -46,7 +46,12 @@ export default function OnboardingForm({ defaultName = '' }) {
       <label className="label" style={{ marginTop: 14 }}>Neighbourhood in {community}</label>
       <select className="input" value={subArea} onChange={(e) => setSubArea(e.target.value)} required>
         <option value="">Select your neighbourhood…</option>
-        {subAreasFor(community).map((a) => <option key={a} value={a}>{a}</option>)}
+        {subAreaGroups(community).map((g, i) => g.group
+          ? <optgroup key={g.group} label={g.group}>
+              {g.options.map((a) => <option key={a} value={a}>{a}</option>)}
+            </optgroup>
+          : g.options.map((a) => <option key={a} value={a}>{a}</option>)
+        )}
       </select>
 
       <button className="btn full" style={{ marginTop: 16 }} disabled={loading}>

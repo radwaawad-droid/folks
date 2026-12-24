@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
 
-import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreasFor } from '@/lib/communities'
+import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreaGroups } from '@/lib/communities'
 
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
 
@@ -215,7 +215,12 @@ export default function AuthForm() {
             <label className="label" style={{ marginTop: 14 }}>Neighbourhood in {community}</label>
             <select className="input" value={subArea} onChange={(e) => setSubArea(e.target.value)} required>
               <option value="">Select your neighbourhood…</option>
-              {subAreasFor(community).map((a) => <option key={a} value={a}>{a}</option>)}
+              {subAreaGroups(community).map((g, i) => g.group
+                ? <optgroup key={g.group} label={g.group}>
+                    {g.options.map((a) => <option key={a} value={a}>{a}</option>)}
+                  </optgroup>
+                : g.options.map((a) => <option key={a} value={a}>{a}</option>)
+              )}
             </select>
           </>
         )}
