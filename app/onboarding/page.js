@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import OnboardingForm from '@/components/OnboardingForm'
 import { createClient } from '@/utils/supabase/server'
+import { DEFAULT_COMMUNITY } from '@/lib/communities'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,8 +24,13 @@ export default async function OnboardingPage() {
   // If we already know the name AND community (e.g. from the email sign-up form),
   // create the profile silently and skip this step — no need to ask twice.
   if (metaName && metaArea) {
-    const { data: comm } = await supabase
-      .from('communities').select('id').eq('name', 'Arabian Ranches').maybeSingle()
+    const metaCommunity = (meta.community || DEFAULT_COMMUNITY).trim()
+    let { data: comm } = await supabase
+      .from('communities').select('id').eq('name', metaCommunity).maybeSingle()
+    if (!comm) {
+      const fb = await supabase.from('communities').select('id').eq('name', DEFAULT_COMMUNITY).maybeSingle()
+      comm = fb.data
+    }
     const { error: upErr } = await supabase.from('profiles').upsert({
       id: user.id,
       full_name: metaName,

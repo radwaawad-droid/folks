@@ -11,6 +11,7 @@ export default async function Nav() {
   let avatarName = ''
   let avatarUrl = null
   let isAdmin = false
+  let locationName = 'Arabian Ranches'
   let pendingRequests = 0
   let unreadMessages = 0
   let wantedNew = false
@@ -18,7 +19,7 @@ export default async function Nav() {
   if (user) {
     // Run the independent lookups together instead of one after another.
     const [{ data: profile }, { count: reqCount }, { data: myBookings }, { data: myReqs }] = await Promise.all([
-      supabase.from('profiles').select('full_name, avatar_url, banned, is_admin, wanted_seen_at').eq('id', user.id).maybeSingle(),
+      supabase.from('profiles').select('full_name, avatar_url, banned, is_admin, wanted_seen_at, community_id, community:communities(name)').eq('id', user.id).maybeSingle(),
       supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('lender_id', user.id).eq('status', 'requested'),
       supabase.from('bookings').select('id').or(`borrower_id.eq.${user.id},lender_id.eq.${user.id}`),
       supabase.from('item_requests').select('id').eq('requester_id', user.id),
@@ -29,6 +30,7 @@ export default async function Nav() {
     avatarName = profile?.full_name || ''
     avatarUrl = profile?.avatar_url || null
     isAdmin = !!profile?.is_admin
+    if (profile?.community?.name) locationName = profile.community.name
     pendingRequests = reqCount || 0
 
     const bookingIds = (myBookings || []).map((b) => b.id)
@@ -41,10 +43,16 @@ export default async function Nav() {
       : supabase.from('request_replies').select('id').eq('responder_id', user.id)
 
     const [{ count: newWanted }, bookingMsg, { data: myReplies }] = await Promise.all([
-      supabase.from('item_requests')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'open').neq('requester_id', user.id)
-        .gt('created_at', profile?.wanted_seen_at || '1970-01-01T00:00:00Z'),
+      (profile?.community_id
+        ? supabase.from('item_requests')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', 'open').neq('requester_id', user.id)
+            .eq('community_id', profile.community_id)
+            .gt('created_at', profile?.wanted_seen_at || '1970-01-01T00:00:00Z')
+        : supabase.from('item_requests')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', 'open').neq('requester_id', user.id)
+            .gt('created_at', profile?.wanted_seen_at || '1970-01-01T00:00:00Z')),
       bookingIds.length
         ? supabase.from('messages').select('id', { count: 'exact', head: true })
             .in('booking_id', bookingIds).neq('sender_id', user.id).is('read_at', null)
@@ -76,7 +84,7 @@ export default async function Nav() {
       <nav className="nav">
         <div className="container nav-inner">
           <Link href="/browse" className="logo">folks <span className="d" /></Link>
-          <span className="locpill">Arabian Ranches</span>
+          <span className="locpill">{locationName}</span>
           <div className="nav-spacer" />
           {user ? (
             <>

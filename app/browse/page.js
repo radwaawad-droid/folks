@@ -10,6 +10,16 @@ export default async function BrowsePage() {
   const { data: { user } } = await supabase.auth.getUser()
   const categories = await fetchCategories(supabase)
 
+  // The viewer's community — folks keeps each community's listings separate.
+  let communityId = null
+  let communityName = null
+  if (user) {
+    const { data: me } = await supabase
+      .from('profiles').select('community_id, community:communities(name)').eq('id', user.id).maybeSingle()
+    communityId = me?.community_id || null
+    communityName = me?.community?.name || null
+  }
+
   let items = []
   try {
     let query = supabase
@@ -19,6 +29,7 @@ export default async function BrowsePage() {
       .order('created_at', { ascending: false })
       .limit(100)
     if (user) query = query.neq('owner_id', user.id) // hide your own listings here
+    if (communityId) query = query.eq('community_id', communityId) // only your community
     const { data, error } = await query
     if (error) throw error
     items = data || []
@@ -30,7 +41,7 @@ export default async function BrowsePage() {
     <>
       <Nav />
       <main className="container page zoom-page">
-        <BrowseGrid items={items} categories={categories} />
+        <BrowseGrid items={items} categories={categories} communityName={communityName} />
       </main>
     </>
   )

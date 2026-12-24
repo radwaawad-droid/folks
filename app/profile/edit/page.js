@@ -11,8 +11,10 @@ export default async function EditProfilePage() {
   if (!user) redirect('/')
 
   const { data: profile } = await supabase
-    .from('profiles').select('*').eq('id', user.id).maybeSingle()
+    .from('profiles').select('*, community:communities(name)').eq('id', user.id).maybeSingle()
   if (!profile?.full_name) redirect('/')
+
+  const communityName = profile.community?.name || null
 
   return (
     <>
@@ -20,7 +22,7 @@ export default async function EditProfilePage() {
       <main className="container page">
         <a href="/profile" className="linkish">← Back to profile</a>
         <h1 className="sec-title" style={{ marginTop: 12 }}>Edit profile</h1>
-        <EditProfileForm profile={{
+        <EditProfileForm communityName={communityName} profile={{
           full_name: profile.full_name, sub_area: profile.sub_area || '',
           avatar_url: profile.avatar_url || null, email: user.email || '',
         }} />

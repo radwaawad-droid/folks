@@ -4,7 +4,7 @@ import { useState } from 'react'
 import ItemCard from '@/components/ItemCard'
 import { DEFAULT_CATEGORIES } from '@/lib/categories'
 
-export default function BrowseGrid({ items, categories }) {
+export default function BrowseGrid({ items, categories, communityName }) {
   const cats = (categories && categories.length) ? categories : DEFAULT_CATEGORIES
   const FILTERS = [
     { key: 'all', label: 'All', cats: null },
@@ -49,7 +49,7 @@ export default function BrowseGrid({ items, categories }) {
       </div>
 
       <div className="browse-head">
-        <h1>{term ? `Results for “${q.trim()}”` : 'Near you in Arabian Ranches'}</h1>
+        <h1>{term ? `Results for “${q.trim()}”` : `Near you in ${communityName || 'Arabian Ranches'}`}</h1>
         <span className="result-count">{shown.length} {shown.length === 1 ? 'item' : 'items'}</span>
       </div>
 

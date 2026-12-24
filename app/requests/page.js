@@ -11,17 +11,24 @@ export default async function RequestsPage() {
   const cats = await fetchCategories(supabase)
   const CAT_EMOJI = Object.fromEntries(cats.map((c) => [c.key, c.emoji]))
 
-  // Opening the board clears the "new requests" dot in the nav.
+  // Opening the board clears the "new requests" dot in the nav, and tells us
+  // which community's wanted posts to show (folks keeps communities separate).
+  let communityId = null
   if (user) {
+    const { data: me } = await supabase
+      .from('profiles').select('community_id').eq('id', user.id).maybeSingle()
+    communityId = me?.community_id || null
     await supabase.from('profiles')
       .update({ wanted_seen_at: new Date().toISOString() }).eq('id', user.id)
   }
 
-  const { data: requests = [] } = await supabase
+  let reqQuery = supabase
     .from('item_requests')
     .select('*, requester:profiles!requester_id(full_name, sub_area), replies:request_replies(id)')
     .eq('status', 'open')
     .order('created_at', { ascending: false })
+  if (communityId) reqQuery = reqQuery.eq('community_id', communityId)
+  const { data: requests = [] } = await reqQuery
 
   return (
     <>

@@ -5,12 +5,12 @@ import { createClient } from '@/utils/supabase/client'
 import { avatarColor } from '@/lib/avatar'
 import ImageCropper from '@/components/ImageCropper'
 import { uploadPhoto } from '@/lib/upload'
+import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreasFor } from '@/lib/communities'
 
-const SUB_AREAS = ['Al Mahra','Al Reem','Alma','Alvorada','Aseel','Golf Homes / Golf Villas','Hattan','La Avenida','Mirador','Mirador La Colección','Palmera','Polo Homes','Saheel','Savannah','Terra Nova','Other / not sure']
-
-export default function EditProfileForm({ profile }) {
+export default function EditProfileForm({ profile, communityName }) {
   const supabase = createClient()
   const [fullName, setFullName] = useState(profile.full_name || '')
+  const [community, setCommunity] = useState(communityName || DEFAULT_COMMUNITY)
   const [subArea, setSubArea] = useState(profile.sub_area || '')
   const [preview, setPreview] = useState(profile.avatar_url || null)
   const [newAvatar, setNewAvatar] = useState(null)     // uploaded URL for the cropped photo, or null if unchanged
@@ -46,9 +46,15 @@ export default function EditProfileForm({ profile }) {
 
     const avatar_url = newAvatar !== null ? newAvatar : (profile.avatar_url || null)
 
+    // Resolve the chosen community to its id so the member's listings and
+    // feed move with them if they switch communities.
+    const { data: comm } = await supabase
+      .from('communities').select('id').eq('name', community).maybeSingle()
+
     const { error: upErr } = await supabase.from('profiles').update({
       full_name: fullName.trim(),
       sub_area: subArea || null,
+      community_id: comm?.id ?? undefined,
       avatar_url,
     }).eq('id', user.id)
 
@@ -76,11 +82,21 @@ export default function EditProfileForm({ profile }) {
         <input className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
       </div>
 
+      {COMMUNITY_NAMES.length > 1 && (
+        <div className="field">
+          <label className="label">Your community</label>
+          <select className="input" value={community}
+            onChange={(e) => { setCommunity(e.target.value); setSubArea('') }} required>
+            {COMMUNITIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+          </select>
+        </div>
+      )}
+
       <div className="field">
-        <label className="label">Community in Arabian Ranches</label>
+        <label className="label">Neighbourhood in {community}</label>
         <select className="input" value={subArea} onChange={(e) => setSubArea(e.target.value)} required>
-          <option value="">Select your community…</option>
-          {SUB_AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
+          <option value="">Select your neighbourhood…</option>
+          {subAreasFor(community).map((a) => <option key={a} value={a}>{a}</option>)}
         </select>
       </div>
 

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
 
-const SUB_AREAS = ['Al Mahra','Al Reem','Alma','Alvorada','Aseel','Golf Homes / Golf Villas','Hattan','La Avenida','Mirador','Mirador La Colección','Palmera','Polo Homes','Saheel','Savannah','Terra Nova','Other / not sure']
+import { COMMUNITIES, COMMUNITY_NAMES, DEFAULT_COMMUNITY, subAreasFor } from '@/lib/communities'
 
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
 
@@ -11,6 +11,7 @@ export default function AuthForm() {
   const supabase = createClient()
   const [mode, setMode] = useState('signup')   // 'signup' | 'signin'
   const [fullName, setFullName] = useState('')
+  const [community, setCommunity] = useState(DEFAULT_COMMUNITY)
   const [subArea, setSubArea] = useState('')
   const [email, setEmail] = useState('')
   const [emailErr, setEmailErr] = useState('')
@@ -113,7 +114,7 @@ export default function AuthForm() {
         password,
         options: {
           emailRedirectTo: `${origin}/auth/callback`,
-          data: { full_name: fullName.trim(), sub_area: subArea },
+          data: { full_name: fullName.trim(), sub_area: subArea, community },
         },
       })
       if (signErr) {
@@ -143,7 +144,7 @@ export default function AuthForm() {
       // Session is live — finish the profile, then go in.
       await fetch('/api/onboard', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: fullName.trim(), sub_area: subArea }),
+        body: JSON.stringify({ full_name: fullName.trim(), sub_area: subArea, community }),
       })
       window.location.href = '/browse'
     } else {
@@ -201,10 +202,20 @@ export default function AuthForm() {
             <input className="input" value={fullName} onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Radwa Awad" required />
 
-            <label className="label" style={{ marginTop: 14 }}>Community in Arabian Ranches</label>
+            {COMMUNITY_NAMES.length > 1 && (
+              <>
+                <label className="label" style={{ marginTop: 14 }}>Your community</label>
+                <select className="input" value={community}
+                  onChange={(e) => { setCommunity(e.target.value); setSubArea('') }} required>
+                  {COMMUNITIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                </select>
+              </>
+            )}
+
+            <label className="label" style={{ marginTop: 14 }}>Neighbourhood in {community}</label>
             <select className="input" value={subArea} onChange={(e) => setSubArea(e.target.value)} required>
-              <option value="">Select your community…</option>
-              {SUB_AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
+              <option value="">Select your neighbourhood…</option>
+              {subAreasFor(community).map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </>
         )}
