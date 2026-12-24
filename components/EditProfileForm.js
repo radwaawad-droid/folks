@@ -46,21 +46,25 @@ export default function EditProfileForm({ profile, communityName }) {
 
     const avatar_url = newAvatar !== null ? newAvatar : (profile.avatar_url || null)
 
-    // Resolve the chosen community to its id so the member's listings and
-    // feed move with them if they switch communities.
-    const { data: comm } = await supabase
-      .from('communities').select('id').eq('name', community).maybeSingle()
-
-    const { error: upErr } = await supabase.from('profiles').update({
-      full_name: fullName.trim(),
-      sub_area: subArea || null,
-      community_id: comm?.id ?? undefined,
-      avatar_url,
-    }).eq('id', user.id)
-
-    setLoading(false)
-    if (upErr) { setError(upErr.message); return }
-    window.location.href = '/profile'
+    // Save via the server so the community is resolved reliably (see /api/profile).
+    try {
+      const r = await fetch('/api/profile', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: fullName.trim(),
+          sub_area: subArea || null,
+          community,
+          avatar_url,
+        }),
+      })
+      const j = await r.json()
+      setLoading(false)
+      if (!j.ok) { setError(j.error || 'Something went wrong.'); return }
+      window.location.href = '/profile'
+    } catch (err) {
+      setLoading(false)
+      setError(String(err))
+    }
   }
 
   return (
