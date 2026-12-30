@@ -30,7 +30,6 @@ export default async function Home() {
 
       <main className="container wel-main">
         <section className="wel-hero">
-          <span className="eyebrow"><span className="d" /> Now in Arabian Ranches</span>
           <h1 className="wel-h1">Borrow what you need <span className="hl">from the folks next door.</span></h1>
           <p className="wel-sub">Your neighbours already own it — borrow it in a few taps instead of buying what you’ll use once.</p>
         </section>
@@ -55,7 +54,7 @@ export default async function Home() {
 
       <footer className="lp-foot">
         <div className="container">
-          Made for neighbours in Arabian Ranches, Dubai.
+          Made for neighbours in your community, Dubai.
           <br />
           <Link href="/guidelines" className="lp-footlink">Community guidelines</Link>
           <span className="lp-footsep">·</span>
